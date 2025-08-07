@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barbería Elegante - Reserva tu Turno</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f5f5;
+        }
+        .barber-pole {
+            width: 30px;
+            height: 80px;
+            background: linear-gradient(to bottom, red 0%, red 33%, white 33%, white 66%, blue 66%, blue 100%);
+            position: absolute;
+            left: 20px;
+            top: 20px;
+        }
+        .time-slot {
+            transition: all 0.3s ease;
+        }
+        .time-slot:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Hero Section -->
+    <header class="relative bg-gray-900 text-white overflow-hidden">
+        <div class="barber-pole"></div>
+        <div class="container mx-auto px-4 py-24 relative z-10">
+            <div class="max-w-2xl mx-auto text-center">
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-4">Barbería Elegante</h1>
+                <p class="text-xl mb-8">Corte clásico, estilo moderno. Reservá tu turno hoy mismo.</p>
+                <div class="flex flex-col md:flex-row justify-center gap-4">
+                    <button id="clientBtn" class="px-8 py-3 bg-amber-600 hover:bg-amber-700 rounded-full font-semibold transition-colors">
+                        Soy Cliente
+                    </button>
+                    <button id="ownerBtn" class="px-8 py-3 bg-gray-700 hover:bg-gray-600 rounded-full font-semibold transition-colors">
+                        Soy Dueño
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="absolute inset-0">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/a678b6f9-25b8-4cd8-9d8e-65bb4707e781.png" alt="Interior de barbería clásica con butacas de cuero, espejos antiguos y herramientas de barbería profesional sobre mostrador de madera" class="w-full h-full object-cover opacity-30">
+        </div>
+    </header>
+
+    <!-- Client Section -->
+    <section id="clientSection" class="hidden py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold mb-4">Reservá tu Turno</h2>
+                    <p class="text-gray-600">Seleccioná el día y horario disponible para tu corte</p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="grid md:grid-cols-2">
+                        <!-- Form -->
+                        <div class="p-8">
+                            <form id="reservationForm">
+                                <div class="mb-6">
+                                    <label for="date" class="block text-gray-700 font-medium mb-2">Fecha</label>
+                                    <input type="date" id="date" min="" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500">
+                                </div>
+
+                                <div class="mb-6">
+                                    <label for="name" class="block text-gray-700 font-medium mb-2">Nombre</label>
+                                    <input type="text" id="name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500" required>
+                                </div>
+
+                                <div class="mb-6">
+                                    <label for="lastname" class="block text-gray-700 font-medium mb-2">Apellido</label>
+                                    <input type="text" id="lastname" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500" required>
+                                </div>
+
+                                <div class="mb-6">
+                                    <label for="phone" class="block text-gray-700 font-medium mb-2">Teléfono</label>
+                                    <input type="tel" id="phone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500" required>
+                                </div>
+
+                                <div class="mb-6">
+                                    <label for="service" class="block text-gray-700 font-medium mb-2">Servicio</label>
+                                    <select id="service" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500">
+                                        <option value="Corte Clásico">Corte Clásico</option>
+                                        <option value="Afeitado Tradicional">Afeitado Tradicional</option>
+                                        <option value="Corte y Barba">Corte y Barba</option>
+                                        <option value="Arreglo de Barba">Arreglo de Barba</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-6">
+                                    <label class="block text-gray-700 font-medium mb-2">Horarios Disponibles</label>
+                                    <div id="timeSlots" class="grid grid-cols-3 gap-2">
+                                        <!-- Los horarios se generarán dinámicamente -->
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg transition-colors">
+                                    Reservar Turno
+                                </button>
+                            </form>
+                            
+                            <div id="cancelForm" class="mt-8 hidden">
+                                <h3 class="text-xl font-semibold mb-4">Cancelar Reserva</h3>
+                                <form id="cancelForm">
+                                    <div class="mb-4">
+                                        <label for="cancelPhone" class="block text-gray-700 font-medium mb-2">Teléfono</label>
+                                        <input type="tel" id="cancelPhone" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                    </div>
+                                    <button type="submit" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-colors">
+                                        Cancelar Reserva
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Preview -->
+                        <div class="bg-gray-50 p-8 flex items-center">
+                            <div class="w-full">
+                                <h3 class="text-xl font-semibold mb-4">Resumen de Reserva</h3>
+                                <div id="reservationPreview" class="bg-white p-6 rounded-lg shadow-sm">
+                                    <div class="flex justify-center items-center h-full">
+                                        <p class="text-gray-500 text-center">Complete el formulario para ver el resumen</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Client Options -->
+    <section id="clientOptions" class="hidden py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="max-w-md mx-auto text-center">
+                <h2 class="text-3xl font-bold mb-8">¿Qué deseas hacer?</h2>
+                <div class="space-y-4">
+                    <button id="reserveOptionBtn" class="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg transition-colors">
+                        Reservar un Turno
+                    </button>
+                    <button id="cancelOptionBtn" class="w-full py-3 bg-gray-700 hover:bg-gray-600 text-white font-semibold rounded-lg transition-colors">
+                        Cancelar una Reserva
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Owner Section -->
+    <section id="ownerSection" class="hidden py-16 bg-gray-100">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <!-- Login Form -->
+                    <div id="loginForm" class="p-8">
+                        <div class="text-center mb-8">
+                            <h2 class="text-3xl font-bold mb-2">Acceso Dueño</h2>
+                            <p class="text-gray-600">Ingresá tus credenciales para ver los turnos</p>
+                        </div>
+
+                        <form id="ownerLogin">
+                            <div class="mb-6">
+                                <label for="username" class="block text-gray-700 font-medium mb-2">Usuario</label>
+                                <input type="text" id="username" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500" required>
+                            </div>
+
+                            <div class="mb-6">
+                                <label for="password" class="block text-gray-700 font-medium mb-2">Contraseña</label>
+                                <input type="password" id="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500" required>
+                            </div>
+
+                            <button type="submit" class="w-full py-3 bg-gray-800 hover:bg-gray-700 text-white font-semibold rounded-lg transition-colors">
+                                Ingresar
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Appointments List -->
+                    <div id="appointmentsList" class="hidden p-8">
+                        <div class="flex justify-between items-center mb-8">
+                            <h2 class="text-2xl font-bold">Turnos Agendados</h2>
+                            <button id="logoutBtn" class="text-sm text-amber-600 hover:text-amber-700 font-medium">Cerrar Sesión</button>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full bg-white">
+                                <thead>
+                                    <tr class="bg-gray-100">
+                                        <th class="py-3 px-4 text-left">Fecha</th>
+                                        <th class="py-3 px-4 text-left">Hora</th>
+                                        <th class="py-3 px-4 text-left">Cliente</th>
+                                        <th class="py-3 px-4 text-left">Teléfono</th>
+                                        <th class="py-3 px-4 text-left">Servicio</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="appointmentsTable">
+                                    <!-- Los turnos se cargarán aquí -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-lg p-8 max-w-md mx-4">
+            <div class="text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
+                    <svg class="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2" id="modalTitle">Turno Reservado</h3>
+                <div class="mt-2">
+                    <p class="text-sm text-gray-500" id="modalMessage">Tu turno ha sido reservado con éxito.<br><br>IMPORTANTE: En caso de falta se cobrará el 50% del valor del corte.</p>
+                </div>
+                <div class="mt-5">
+                    <button id="modalCloseBtn" type="button" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-md">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Appointment storage and management
+        const appointments = JSON.parse(localStorage.getItem('barberiaAppointments') || '[]');
+        
+        function saveAppointments() {
+            localStorage.setItem('barberiaAppointments', JSON.stringify(appointments));
+        }
+        
+        function cleanupOldAppointments() {
+            const today = new Date().toISOString().split('T')[0];
+            const now = new Date();
+            
+            for (let i = appointments.length - 1; i >= 0; i--) {
+                const apptDate = appointments[i].date;
+                const apptTime = appointments[i].time;
+                const [hours, minutes] = apptTime.split(':');
+                const apptDateTime = new Date(apptDate);
+                apptDateTime.setHours(hours, minutes);
+                
+                if (apptDate < today || (apptDate === today && apptDateTime < now)) {
+                    appointments.splice(i, 1);
+                }
+            }
+            saveAppointments();
+        }
+        
+        // Set minimum date to today
+        document.addEventListener('DOMContentLoaded', function() {
+            cleanupOldAppointments();
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').min = today;
+            
+            // Set default date to today
+            document.getElementById('date').value = today;
+            generateTimeSlots();
+            
+            // Event listeners for client options
+            document.getElementById('reserveOptionBtn').addEventListener('click', () => {
+                document.getElementById('clientSection').classList.remove('hidden');
+                document.getElementById('clientOptions').classList.add('hidden');
+            });
+            
+            document.getElementById('cancelOptionBtn').addEventListener('click', () => {
+                document.getElementById('cancelForm').classList.remove('hidden');
+                document.getElementById('reservationForm').classList.add('hidden');
+                document.getElementById('clientOptions').classList.add('hidden');
+                document.getElementById('clientSection').classList.remove('hidden');
+            });
+
+            // Event listeners for main buttons
+            document.getElementById('clientBtn').addEventListener('click', () => {
+                document.getElementById('ownerSection').classList.add('hidden');
+                
+                // Show option menu
+                document.getElementById('clientOptions').classList.remove('hidden');
+                document.getElementById('clientSection').classList.add('hidden');
+            });
+            
+            document.getElementById('ownerBtn').addEventListener('click', () => {
+                document.getElementById('ownerSection').classList.remove('hidden');
+                document.getElementById('clientSection').classList.add('hidden');
+            });
+            
+            // Generate time slots when date changes
+            document.getElementById('date').addEventListener('change', generateTimeSlots);
+            
+            // Form submission for reservation
+            document.getElementById('reservationForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('name').value;
+                const lastname = document.getElementById('lastname').value;
+                const phone = document.getElementById('phone').value;
+                const service = document.getElementById('service').value;
+                const date = document.getElementById('date').value;
+                const selectedTime = document.querySelector('input[name="time"]:checked').value;
+                
+                // Check for existing appointment at same date/time
+                const existingAppointment = appointments.find(appt => 
+                    appt.date === date && appt.time === selectedTime);
+                
+                if (existingAppointment) {
+                    alert('Este horario ya está reservado. Por favor elija otro.');
+                    return;
+                }
+                
+                const newAppointment = {
+                    date,
+                    time: selectedTime,
+                    name,
+                    lastname,
+                    phone,
+                    service
+                };
+                
+                appointments.push(newAppointment);
+                saveAppointments();
+                showSuccessModal(name, lastname, phone, service, date, selectedTime);
+            });
+            
+            // Form submission for owner login
+            document.getElementById('ownerLogin').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                // Simple validation (in a real app, this would check against a database)
+                if (username === '12345' && password === '12345') {
+                    document.getElementById('loginForm').classList.add('hidden');
+                    document.getElementById('appointmentsList').classList.remove('hidden');
+                    loadSampleAppointments();
+                } else {
+                    alert('Usuario o contraseña incorrectos');
+                }
+            });
+            
+            // Logout button
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                document.getElementById('loginForm').classList.remove('hidden');
+                document.getElementById('appointmentsList').classList.add('hidden');
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+            });
+            
+            // Modal close button
+            document.getElementById('modalCloseBtn').addEventListener('click', function() {
+                document.getElementById('successModal').classList.add('hidden');
+            });
+            
+            // Cancel form submission
+            document.getElementById('cancelForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const phone = document.getElementById('cancelPhone').value;
+                
+                // Find appointments for this phone number
+                const userAppointments = appointments.filter(appt => appt.phone === phone);
+                
+                if (userAppointments.length === 0) {
+                    alert('No se encontraron reservas con este número de teléfono');
+                    return;
+                }
+                
+                // Get current date/time plus 24 hours
+                const now = new Date();
+                const cutoff = new Date(now.getTime() + 24 * 60 * 60 * 1000); // 24 hours from now
+                
+                const validAppointments = userAppointments.filter(appt => {
+                    const apptDateTime = new Date(`${appt.date}T${appt.time}`);
+                    return apptDateTime > cutoff;
+                });
+                
+                if (validAppointments.length === 0) {
+                    alert('No hay reservas cancelables (debe cancelar al menos 24 horas antes)');
+                    return;
+                }
+                
+                // Show cancel options
+                let message = 'Tus reservas cancelables:\n';
+                validAppointments.forEach((appt, index) => {
+                    message += `${index + 1}. ${appt.service} - ${appt.date} ${appt.time}\n`;
+                });
+                
+                const choice = prompt(`${message}\nIngresa el número de reserva a cancelar (1-${validAppointments.length})`);
+                const choiceNum = parseInt(choice);
+                
+                if (choiceNum >= 1 && choiceNum <= validAppointments.length) {
+                    const apptToCancel = validAppointments[choiceNum - 1];
+                    const index = appointments.findIndex(appt => 
+                        appt.date === apptToCancel.date && 
+                        appt.time === apptToCancel.time &&
+                        appt.phone === phone);
+                    
+                    if (index !== -1) {
+                        appointments.splice(index, 1);
+                        saveAppointments();
+                        alert('Reserva cancelada con éxito');
+                        document.getElementById('cancelPhone').value = '';
+                    }
+                }
+            });
+
+            // Update preview when form changes
+            document.getElementById('reservationForm').addEventListener('input', updateReservationPreview);
+            
+            updateReservationPreview(); // Initial update
+        });
+        
+        function generateTimeSlots() {
+            const timeSlotsContainer = document.getElementById('timeSlots');
+            timeSlotsContainer.innerHTML = '';
+            
+            const morningSlots = generateSlots('09:00', '12:00');
+            const afternoonSlots = generateSlots('15:00', '20:00');
+            const allSlots = [...morningSlots, ...afternoonSlots];
+            
+            const selectedDate = document.getElementById('date').value;
+            
+            allSlots.forEach(slot => {
+                const slotId = `slot-${slot.replace(':', '')}`;
+                const isBooked = appointments.some(appt => 
+                    appt.date === selectedDate && appt.time === slot);
+                
+                const slotDiv = document.createElement('div');
+                slotDiv.className = 'time-slot';
+                
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.id = slotId;
+                radio.name = 'time';
+                radio.value = slot;
+                radio.className = 'hidden';
+                
+                const label = document.createElement('label');
+                label.htmlFor = slotId;
+                label.className = `block py-2 px-4 ${isBooked ? 'bg-red-100 hover:bg-red-200 text-red-800 cursor-not-allowed' : 'bg-gray-100 hover:bg-amber-100 cursor-pointer'} border border-gray-300 rounded-lg text-center transition-colors`;
+                if (isBooked) {
+                    label.innerHTML = `${slot}<br><span class="text-xs">No disponible</span>`;
+                } else {
+                    label.textContent = slot;
+                }
+                radio.addEventListener('change', function() {
+                    // Update all labels to remove selected state
+                    document.querySelectorAll('#timeSlots label').forEach(l => {
+                        l.classList.remove('bg-amber-400', 'text-white');
+                    });
+                    // Add selected state to clicked label
+                    if (this.checked) {
+                        label.classList.add('bg-amber-400', 'text-white');
+                    }
+                    updateReservationPreview();
+                });
+                
+                radio.disabled = isBooked;
+                label.textContent = slot;
+                
+                radio.addEventListener('change', updateReservationPreview);
+                
+                slotDiv.appendChild(radio);
+                slotDiv.appendChild(label);
+                timeSlotsContainer.appendChild(slotDiv);
+            });
+        }
+        
+        function generateSlots(start, end) {
+            const slots = [];
+            const [startHour, startMinute] = start.split(':').map(Number);
+            const [endHour, endMinute] = end.split(':').map(Number);
+            
+            let currentHour = startHour;
+            let currentMinute = startMinute;
+            
+            while (currentHour < endHour || (currentHour === endHour && currentMinute < endMinute)) {
+                const timeString = `${String(currentHour).padStart(2, '0')}:${String(currentMinute).padStart(2, '0')}`;
+                slots.push(timeString);
+                
+                currentMinute += 40;
+                if (currentMinute >= 60) {
+                    currentMinute -= 60;
+                    currentHour += 1;
+                }
+            }
+            
+            return slots;
+        }
+        
+        function updateReservationPreview() {
+            const preview = document.getElementById('reservationPreview');
+            
+            const name = document.getElementById('name').value;
+            const lastname = document.getElementById('lastname').value;
+            const phone = document.getElementById('phone').value;
+            
+            if (!name && !lastname && !phone) {
+                preview.innerHTML = '<div class="flex justify-center items-center h-full"><p class="text-gray-500 text-center">Complete el formulario para ver el resumen</p></div>';
+                return;
+            }
+            
+            const service = document.getElementById('service').value;
+            const date = document.getElementById('date').value;
+            const selectedTime = document.querySelector('input[name="time"]:checked');
+            
+            let html = `
+                <div class="space-y-4">
+                    <div class="pb-4 border-b border-gray-200">
+                        <h4 class="font-medium text-gray-700">Detalles del Cliente</h4>
+                        <p class="mt-1">${name} ${lastname}</p>
+                        <p class="text-sm text-gray-600">${phone}</p>
+                    </div>
+            `;
+            
+            if (selectedTime) {
+                const time = selectedTime.value;
+                html += `
+                    <div class="pb-4 border-b border-gray-200">
+                        <h4 class="font-medium text-gray-700">Detalles del Turno</h4>
+                        <p class="mt-1">${service}</p>
+                        <p class="text-sm text-gray-600">${formatDate(date)} a las ${time}</p>
+                    </div>
+                `;
+            }
+            
+            preview.innerHTML = html;
+        }
+        
+        function formatFullDate(dateString) {
+            const date = new Date(dateString);
+            const options = { 
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            };
+            return date.toLocaleDateString('es-ES', options);
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('es-ES');
+        }
+        
+        function showSuccessModal(name, lastname, phone, service, date, time) {
+            // In a real app, you would save the appointment and send a WhatsApp message here
+            
+            document.getElementById('modalTitle').textContent = 'Turno Reservado';
+            document.getElementById('modalMessage').textContent = 
+                `Tu turno para ${service} el ${formatDate(date)} a las ${time} ha sido reservado.\n\n` +
+                `IMPORTANTE: En caso de falta se cobrará el 50% del valor del corte.`;
+            
+            document.getElementById('successModal').classList.remove('hidden');
+            
+            // Back to options button
+            document.getElementById('backToOptionsBtn').addEventListener('click', () => {
+                document.getElementById('clientOptions').classList.remove('hidden');
+                document.getElementById('clientSection').classList.add('hidden');
+                document.getElementById('reservationForm').reset();
+                document.getElementById('reservationForm').classList.remove('hidden');
+                document.getElementById('cancelForm').classList.add('hidden');
+            });
+
+            // Reset form
+            document.getElementById('name').value = '';
+            document.getElementById('lastname').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('reservationForm').reset();
+            updateReservationPreview();
+        }
+        
+        function loadSampleAppointments() {
+            cleanupOldAppointments();
+            
+            const tableBody = document.getElementById('appointmentsTable');
+            tableBody.innerHTML = '';
+            
+            // Group appointments by exact date
+            const appointmentsByDate = {};
+            
+            appointments.forEach(appointment => {
+                if (!appointmentsByDate[appointment.date]) {
+                    appointmentsByDate[appointment.date] = [];
+                }
+                appointmentsByDate[appointment.date].push(appointment);
+            });
+            
+            // Sort dates chronologically
+            const sortedDates = Object.keys(appointmentsByDate).sort();
+            
+            sortedDates.forEach(date => {
+                // Add date header row
+                const headerRow = document.createElement('tr');
+                headerRow.className = 'bg-gray-200 font-bold';
+                headerRow.innerHTML = `<td colspan="5" class="py-2 px-4">${formatFullDate(date)}</td>`;
+                tableBody.appendChild(headerRow);
+                
+                // Sort appointments by time for this date
+                appointmentsByDate[date].sort((a, b) => a.time.localeCompare(b.time));
+                
+                // Add appointments for this date
+                appointmentsByDate[date].forEach(appointment => {
+                    const row = document.createElement('tr');
+                    row.className = 'border-b border-gray-200 hover:bg-gray-50';
+                        
+                    row.innerHTML = `
+                        <td class="py-3 px-4">${appointment.time}</td>
+                        <td class="py-3 px-4">${appointment.name} ${appointment.lastname}</td>
+                        <td class="py-3 px-4">${appointment.phone}</td>
+                        <td class="py-3 px-4">${appointment.service}</td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
